@@ -403,10 +403,7 @@ struct LocalFixtureChatTransport: OpenClawChatGoalTransport, OpenClawChildStopTr
                 status: "running",
                 hasActiveRun: true))
         }
-        await ActivityPillsFixture.decorate(
-            sessions: &sessions,
-            parentKey: self.fixture.sessionKey,
-            stoppedAt: self.store.stoppedChildAt)
+        await ActivityPillsFixture.decorate(sessions: &sessions, stoppedAt: self.store.stoppedChildAt)
         if ScreenshotFixtureMode.groupControlsEnabled { sessions += await DrawerGroupFixture.store.sessions() }
         if ScreenshotFixtureMode.sessionStatesEnabled { sessions += ScreenshotFixtureMode.sessionStateRows() }
         if ScreenshotFixtureMode.toolFailuresEnabled {
@@ -559,7 +556,7 @@ actor LocalFixtureChatStore {
         self.fixture = fixture
         self.messages = Self.seedMessages(fixture: fixture)
         self.modelID = fixture.modelID
-        if Self.playsToolRunFixture {
+        if Self.playsToolRunFixture || Self.commandStretchModel != nil {
             self.activeRunID = Self.toolRunID
             self.messages = Self.toolRunSeed()
         }
@@ -636,6 +633,9 @@ actor LocalFixtureChatStore {
                 message["model"] = AnyCodable("gpt-5.4")
                 return AnyCodable(message)
             }
+        }
+        if let stretch = try self.commandStretchHistory(sessionKey: normalizedSessionKey) {
+            (historyWireMessages, startupSnapshot) = stretch
         }
         historyWireMessages += self.importedToolRows
         var historyActivity = try self.importedToolRows.isEmpty ? nil : Self.importedHistoryActivity()
