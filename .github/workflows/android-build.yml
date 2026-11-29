@@ -107,24 +107,30 @@ jobs:
       - name: Prepare Release APK
         id: apk
         run: |
-          mkdir -p apps/android/app/build/outputs/apk/release
-          src_apk=$(find apps/android/app/build/outputs/apk/thirdParty/release -maxdepth 1 -type f -name '*.apk' | sort | head -n 1)
-          if [ -z "$src_apk" ]; then
-            echo "Expected thirdParty release APK was not found"
+          apk_dir=apps/android/app/build/outputs/apk/thirdParty/release
+          if [ ! -d "$apk_dir" ]; then
+            echo "Third-party release APK directory not found: $apk_dir" >&2
             exit 1
           fi
 
-          src_name=$(basename "$src_apk")
-          # 兼容 thirdParty / third-party 两种产物命名
-          version_name=$(printf '%s\n' "$src_name" | sed -E 's/^openclaw-(.+)-thirdParty-release\.apk$/\1/')
-          if [ "$version_name" = "$src_name" ]; then
-            version_name=$(printf '%s\n' "$src_name" | sed -E 's/^openclaw-(.+)-third-party-release\.apk$/\1/')
-          fi
-          if [ "$version_name" = "$src_name" ]; then
-            echo "Could not derive version name from APK filename: $src_name"
-            ls -la apps/android/app/build/outputs/apk/thirdParty/release || true
+          # ABI splits append -<abi> after -release; only match the universal APK.
+          shopt -s nullglob
+          apks=()
+          for apk in "$apk_dir"/openclaw-?*-thirdParty-release.apk "$apk_dir"/openclaw-?*-third-party-release.apk; do
+            if [ -f "$apk" ]; then
+              apks+=("$apk")
+            fi
+          done
+          if (( ${#apks[@]} != 1 )); then
+            echo "Expected exactly one universal third-party release APK; found ${#apks[@]}" >&2
+            ls -la "$apk_dir" >&2
             exit 1
           fi
+
+          src_apk="${apks[0]}"
+          src_name="${src_apk##*/}"
+          version_name=$(printf '%s\n' "$src_name" | sed -E 's/^openclaw-(.+)-(thirdParty|third-party)-release\.apk$/\1/')
+          mkdir -p apps/android/app/build/outputs/apk/release
 
           release_name="openclaw-${version_name}-release.apk"
           release_path="apps/android/app/build/outputs/apk/release/${release_name}"
