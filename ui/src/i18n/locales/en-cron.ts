@@ -26,7 +26,6 @@ const enCron = {
     adminRequired: "Only the owner with automation access or an admin can change this automation.",
     runNotStarted: {
       alreadyRunning: "This automation is already running.",
-      recoveryPending: "The scheduler is recovering. Try again shortly.",
       invalidSpec: "OpenClaw couldn’t start this automation with its saved settings.",
       stopped: "The scheduler is stopped.",
       unknown: "Couldn’t start this automation. Try again.",
@@ -66,30 +65,20 @@ const enCron = {
       invalidStaggerAmount: "Invalid stagger amount.",
       systemEventTextRequired: "System event text required.",
       agentMessageRequiredShort: "Agent message required.",
-      nameRequiredShort: "Name required.",
     },
     tabs: {
-      filterLabel: "Automation status",
+      history: "History",
       all: "All",
       active: "Active",
       paused: "Paused",
     },
-    stats: {
-      tasks: "Automations",
-      failing: "Failing",
-      nextWake: "Next wake",
-    },
     detail: {
-      tabsLabel: "Automation details",
       newTitle: "New automation",
-      newSubtitle: "Describe what OpenClaw should do, then pick when it runs.",
       back: "All automations",
       settingsTab: "Settings",
       edit: "Edit",
       historyTitle: "Activity history",
       generalSection: "General",
-      scheduleSection: "Schedule",
-      deliverySection: "Delivery",
       active: "Active",
       paused: "Paused",
       autoDisabled: "Auto-disabled",
@@ -390,6 +379,7 @@ const enCron = {
     },
     jobState: {
       nextRelative: "Next {at}",
+      lastRunAt: "Last run {at}",
       waiting: "Waiting: {reason} since {since}",
     },
     runEntry: {
@@ -484,7 +474,7 @@ const enCron = {
       refreshing: "Refreshing...",
       paused: "Paused",
       tasksTab: "Automations",
-      runHistory: "Run history",
+      runHistory: "All runs",
     },
   },
 } satisfies TranslationMap;
