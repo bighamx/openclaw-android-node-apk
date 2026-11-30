@@ -223,13 +223,20 @@ jobs:
           fi
 
           git commit -m "Auto-merge upstream with custom rules"
-          git push origin main
-
           AFTER_SHA="$(git rev-parse HEAD)"
           ANDROID_CHANGED=false
-          if git diff --name-only "$BEFORE_SHA" "$AFTER_SHA" | grep -Eq '^apps/(android|shared)/'; then
+          # Compare the relevant trees directly; grep -q can SIGPIPE git under pipefail.
+          if git diff --quiet "$BEFORE_SHA" "$AFTER_SHA" -- apps/android/ apps/shared/; then
+            :
+          else
+            diff_status=$?
+            if [ "$diff_status" -ne 1 ]; then
+              echo "::error::Unable to detect Android changes (git diff exit $diff_status)."
+              exit "$diff_status"
+            fi
             ANDROID_CHANGED=true
           fi
+          git push origin main
 
           echo "Synced $BEFORE_SHA -> $AFTER_SHA (upstream $UPSTREAM_SHA)"
           echo "synced=true" >> "$GITHUB_OUTPUT"

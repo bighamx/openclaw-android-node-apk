@@ -11,6 +11,7 @@ on:
       - "apps/android/**"
       - "apps/shared/**"
       - ".github/workflows/android-build.yml"
+  # Sync Upstream dispatches explicitly because its GITHUB_TOKEN push does not run this workflow.
   workflow_dispatch:
 
 concurrency:
