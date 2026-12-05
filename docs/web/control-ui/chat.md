@@ -643,7 +643,7 @@ model configuration, provider credentials, and session access rules still apply.
 Select **+** beside the chat composer to open attachments and session capabilities in one menu. Available attachment choices appear first, above the session capability controls:
 
 - **Skills** enables or disables individual skills for this session.
-- **Plugins** enables or disables configured MCP servers for this session.
+- **Plugins** enables or disables configured MCP servers for this session. For a server marked **Needs attention**, select its name, then **Show details** to read the error.
 - **Web search** enables or disables managed web search plus native OpenAI and Codex search for this session.
 - **Plugins → Manage plugins** opens the Plugins page.
 
@@ -889,7 +889,9 @@ horizontal scrolling and back. Passive previews have no interactive controls.
 
 Press Ctrl+F (Cmd+F on Mac) in the chat composer to find text in the conversation.
 If a match is inside a closed Markdown section, Find opens it to show the matching
-line. A match in the section heading alone leaves the section closed.
+line. A match in the section heading alone leaves the section closed. If the
+first match is off to the side in a wide table or an unwrapped code block, Find
+scrolls that table or block to show it.
 
 Active-run progress stays in the transcript rather than repeating a **Working…**
 row inside the composer. The composer keeps its **Stop** control and
@@ -1097,7 +1099,8 @@ When a reply fails and its thread notice is unavailable, the card above the comp
     - Diff syntax highlighting uses each file's language and the current theme; unknown file types and oversized previews remain plain text. Inline and session diffs do not require the optional [Diffs plugin](/tools/diffs), which creates standalone viewer links and PNG/PDF attachments.
     - **Split view:** open the session actions menu (**⋯**) and select **Open split view**. For an existing pane, use the menu's **View** group to split it right or down for as many panes as fit. Each pane has its own session title, thread, transcript, composer, and tool stream. Titles stay with their conversations when you focus a pane belonging to another agent.
     - Agents with the `screen` tool can request pane, sidebar, terminal, browser, desktop, portal, focus, and navigation changes in the capable Control UI browser that requested the turn. Other connected browsers keep their own layout; see [Screen](/tools/screen).
-    - Drag a session from the sidebar into chat to open it in a pane. An animated drop preview glides between zones and labels the outcome — "Split" over the exact half a new pane will occupy, "Open here" over a whole pane — and drops also work from single-pane mode.
+    - Drag a session from the sidebar into the composer to reference it without opening it. The draft shows the session's name as a [session link](#session-links-in-messages) that looks the same as in chat messages; names too long to fit end in an ellipsis. Adding a reference does not grant access: after you send the message, the agent can read that conversation only if its session tools already allow it.
+    - Drag a session from the sidebar elsewhere in the chat to open it in a pane. An animated drop preview glides between zones and labels the outcome — "Split" over the exact half a new pane will occupy, "Open here" over a whole pane — and drops also work from single-pane mode.
     - The active split pane drives the sidebar selection and URL. Selecting another pane or closing the active pane uses the surviving conversation's Chat or Dashboard preference; it does not copy the previous pane's view. Closing a pane that holds keyboard focus returns focus to the surviving pane's header, which is labeled with the session title for assistive technology. On desktop, every split pane has an always-visible **Close pane** (×) button at the right edge of its header, including inactive panes. It closes only that view, without deleting the session or stopping its work, and disappears when one pane remains. The session menu’s **View → Close pane** action remains available. Dividers resize columns and stacked panes, and the browser stores the layout locally across reloads.
     - On narrow screens, split view keeps the layout but renders only the active pane at the full available width and height, including its header with the close control. Widening the window restores the saved column and row proportions without losing drafts.
     - If you send a message while a model picker change for the same session is still saving, the composer waits for that session patch before calling `chat.send` so the send uses the selected model.
@@ -1113,6 +1116,8 @@ When a reply fails and its thread notice is unavailable, the card above the comp
   </Accordion>
   <Accordion title="Voice dictation">
     Once dictation starts, it keeps recording when you move the pointer away, switch browser tabs or applications, or minimize the browser. You can read reference material while speaking without splitting the recording. Use **Stop and keep text** to finish and keep the transcript in your draft, or **Escape** to discard it. Switching away does not send a message.
+
+    On mobile, the microphone button becomes **Stop and keep text** while you dictate. When a reply is running and the composer is empty, the same button shows **Stop generating** instead. If Talk is available, choose **Tap to talk** from the microphone menu beside it.
 
     The microphone stays active while the page is in the background. Closing or reloading the page, changing the conversation or draft, and microphone or connection failures can still end capture. Browsers and operating systems may suspend background capture, especially on mobile or when the device locks; OpenClaw does not keep the device awake or restart recording automatically.
 
