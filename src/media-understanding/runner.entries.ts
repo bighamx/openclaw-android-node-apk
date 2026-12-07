@@ -114,6 +114,9 @@ function resolveProviderQuery(
       }
     }
   }
+  if (providerId === "deepgram" && params.request?.modelOverride) {
+    delete query.model;
+  }
   if (providerId === "deepgram" && params.request?.language?.trim()) {
     // Deepgram detection overrides language, even when the caller picked a dialect.
     delete query.detect_language;
@@ -159,6 +162,7 @@ export function buildModelDecision(params: {
 
 export type MediaRequestOverrides = Pick<AudioTranscriptionRequest, "prompt" | "language"> & {
   modelOverride?: ProviderModelRef;
+  timeoutMs?: number;
   resolveModelHeaders?: ResolveImageModelHeaders;
 };
 
