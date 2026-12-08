@@ -244,7 +244,7 @@ Those tools keep their full schemas in the model request in both Tool Search
 modes and in [Code Mode](/tools/code-mode), and remain searchable. Plugin tools
 without it are deferred as before.
 
-All marked tools share one budget of 8,000 bytes of tool definitions (name,
+All marked tools share one budget of 13,000 bytes of tool definitions (name,
 description, and parameters as compact JSON). Each plugin that marks tools gets
 an equal share of it, and a share a plugin does not use goes to the others, so
 one plugin with large tools cannot take the whole budget. Inside its share, a
@@ -493,6 +493,8 @@ Turn-authority gates preserve their refusal text without running the target;
 Code Mode also includes that guidance in the returned value's `message` field.
 This exemption uses private runtime provenance, not tool-authored `gated` or
 `status` fields.
+
+<a id="on-demand-tools" />
 
 ### Deferred tools
 
