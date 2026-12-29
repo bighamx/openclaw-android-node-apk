@@ -59,10 +59,13 @@ available. When all are present, the export skips the temporary index and leaves
 no extra tree objects in the repository. If any are missing or Git lacks
 `--no-lazy-fetch`, a disposable index lets Git fetch the selected blobs in one
 batch through its configured promisor remote. The working index stays intact.
-Exports preserve raw blob bytes, executable modes,
-and symlinks without applying archive attributes or checkout filters. The
-bootstrap exporter itself comes directly from the authenticated main revision;
-the existing verification still checks extracted helpers before execution.
+Bash passes literal POSIX path bytes to Git. Node.js writes the original blob
+bytes, executable modes, and symlink targets without applying archive attributes
+or checkout filters. The bootstrap authenticates the exporter against its recorded
+main revision before use and verifies the extracted helpers before execution.
+It also stages `export-tree.py` for older wrappers that still select it.
+When the authoritative main revision itself predates the native exporter,
+the wrapper uses the authenticated Python exporter from that revision.
 Frozen dependency installation uses the same exporter for its required full
 source tree. This avoids `git archive` building an index and fetching unrelated
 promisor blobs even when only a few wrapper files were requested.
@@ -322,6 +325,12 @@ Reclaimed bytes and removal time depend on the selected entries.
 The collector rechecks physical identities and never follows aliases.
 The metadata critical section also has an inherited kernel lock, so a
 killed owner cannot strand its mutex or abandon a still-running deletion helper.
+
+Wrappers wait up to one second for cache metadata. While the lock has a live
+owner, they allow up to 60 seconds total from the first attempt, the time
+allowed for one lifetime inspection. If that owner dies or disappears, they wait
+at most one more second unless another live owner takes over, which does not
+restart the 60 seconds. If the cache stays busy, leave the lock in place.
 
 Stage intent commits before directory creation. Publication keeps that intent
 until the installation and hold commit; eviction records detach intent in the
@@ -889,8 +898,8 @@ and that no retained `tooling-recover` obligation remains. Evidence alone grants
 no release authority. Preserve this exclusion until the outcome is reconciled.
 
 The dry run scans processes once; release rescans immediately before each anchor.
-Scans run outside the metadata mutex, which other wrappers wait on for at most one
-second. Each checks creator PIDs, process groups, command lines, and open files.
+Scans run outside the metadata mutex. Each checks creator PIDs, process groups,
+command lines, and open files.
 A live same-user creator or process in its group blocks release;
 PID reuse by the same user intentionally delays it, while a foreign-user PID is
 recorded separately. Any process referencing an anchor basename or one of its
